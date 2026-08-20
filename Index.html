@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Rehab Recovery · BANT Qualification</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    /* NRR clinical palette. Swap these 6 values if you have the official hex codes. */
+    --ink:        #0F1E2E;   /* ink blue, text and hero surface */
+    --paper:      #FFFFFF;   /* background */
+    --surface:    #F4F6F8;   /* cards */
+    --line:       #E1E7EC;   /* hairline borders */
+    --muted:      #6B7C8C;   /* secondary text */
+    --signal:     #1E7A8C;   /* teal, single accent */
+    --alert:      #B4553F;   /* muted terracotta, drops only */
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 28px 80px;}
+
+  /* ---- Header ---- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:20px;
+    padding-bottom:26px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:34px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:42px;height:42px;border-radius:10px;
+    background:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--paper);font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;
+    letter-spacing:-0.02em;
+    flex-shrink:0;
+  }
+  .brand-name{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+    font-size:11.5px;
+    letter-spacing:0.12em;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  h1{
+    font-weight:600;
+    font-size:clamp(26px,3.4vw,34px);
+    margin:4px 0 0;
+    line-height:1.1;
+    letter-spacing:-0.02em;
+  }
+  .period{text-align:right;}
+  .period .label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;
+  }
+  .period .range{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;font-weight:500;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:6px;
+  }
+
+  /* ---- KPI row ---- */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .kpi{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:20px;
+    transition:border-color .18s ease;
+  }
+  .kpi:hover{border-color:var(--signal);}
+  .kpi.hero{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .kpi .k-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin-bottom:12px;
+  }
+  .kpi.hero .k-label{color:#8FA6B8;}
+  .kpi .k-value{
+    font-weight:600;
+    font-size:32px;
+    line-height:1;
+    letter-spacing:-0.03em;
+    margin-bottom:10px;
+  }
+  .k-delta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:500;
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:4px;
+  }
+  .k-delta.up{background:rgba(30,122,140,0.10);color:var(--signal);}
+  .k-delta.down{background:rgba(180,85,63,0.10);color:var(--alert);}
+  .kpi.hero .k-delta.up{background:rgba(255,255,255,0.12);color:#7FD4E4;}
+  .kpi.hero .k-delta.down{background:rgba(255,255,255,0.12);color:#E9A48F;}
+
+  /* ---- Main grid ---- */
+  .grid{
+    display:grid;
+    grid-template-columns:1.55fr 1fr;
+    gap:16px;
+    margin-bottom:16px;
+  }
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:24px;
+  }
+  .panel h2{
+    font-size:16px;
+    font-weight:600;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .panel .sub{font-size:12.5px;color:var(--muted);margin-bottom:20px;}
+
+  .chart-box{position:relative;height:230px;}
+
+  .legend-row{display:flex;gap:18px;margin-top:14px;font-size:12px;color:var(--muted);}
+  .legend-row span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+
+  /* ---- BANT bars ---- */
+  .bant-list{display:flex;flex-direction:column;gap:20px;}
+  .bant-row .b-head{
+    display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  }
+  .b-name{font-size:13.5px;}
+  .b-name b{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--signal);
+    margin-right:7px;
+    font-weight:600;
+  }
+  .b-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;font-size:15px;
+  }
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;}
+  .bar span{display:block;height:100%;background:var(--signal);border-radius:3px;}
+  .bar.weak span{background:var(--alert);}
+
+  /* ---- Pipeline stage ladder ---- */
+  .stages{
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .s-row{
+    display:grid;
+    grid-template-columns:56px 1fr 150px 92px 64px;
+    align-items:center;
+    gap:14px;
+    padding:13px 18px;
+    border-bottom:1px solid var(--line);
+    transition:background .15s ease;
+  }
+  .s-row:last-child{border-bottom:none;}
+  .s-row:hover{background:var(--surface);}
+  .s-row.closed{background:var(--surface);}
+  .s-prob{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;font-weight:600;color:var(--muted);
+  }
+  .s-row.gate .s-prob,.s-row.won .s-prob{color:var(--signal);}
+  .s-row.lost .s-prob{color:var(--alert);}
+  .s-name{font-size:14px;font-weight:500;}
+  .s-name em{
+    font-style:normal;font-size:11.5px;color:var(--muted);
+    display:block;margin-top:2px;
+  }
+  .s-crit{display:flex;gap:5px;}
+  .s-track{height:5px;background:var(--line);border-radius:3px;overflow:hidden;}
+  .s-track span{display:block;height:100%;background:var(--ink);border-radius:3px;}
+  .s-row.gate .s-track span{background:var(--signal);}
+  .s-row.lost .s-track span{background:var(--alert);}
+  .s-count{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;font-weight:600;
+  }
+  .gate-note{
+    display:flex;gap:8px;align-items:flex-start;
+    margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.5;
+  }
+  .gate-note b{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--signal);font-size:11px;
+    border:1px solid var(--signal);border-radius:4px;
+    padding:2px 6px;flex-shrink:0;
+  }
+
+  .stage-select{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:5px 26px 5px 9px;
+    width:100%;
+    cursor:pointer;
+    appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7C8C' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 9px center;
+    transition:border-color .15s ease;
+  }
+  .stage-select:hover{border-color:var(--signal);}
+  .stage-select:focus-visible{outline:2px solid var(--signal);outline-offset:1px;}
+  .stage-select.hot{background-color:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .stage-select.won{background-color:var(--signal);color:#fff;border-color:var(--signal);}
+  .stage-select.lostv{background-color:rgba(180,85,63,0.10);color:var(--alert);border-color:rgba(180,85,63,0.35);}
+
+  td.prob{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;font-weight:600;
+    color:var(--muted);
+    transition:color .15s ease;
+  }
+  td.prob.high{color:var(--signal);}
+  td.prob.zero{color:var(--alert);}
+  tr.is-lost{opacity:0.55;}
+
+  /* ---- Priority ranking ---- */
+  .rank-cell{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;font-weight:600;
+    color:var(--muted);
+    width:34px;text-align:center;
+  }
+  tr.tier-act .rank-cell{color:var(--signal);}
+  .tier{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;letter-spacing:0.06em;text-transform:uppercase;
+    padding:4px 8px;border-radius:4px;white-space:nowrap;
+  }
+  .tier.act{background:var(--ink);color:var(--paper);}
+  .tier.work{background:rgba(30,122,140,0.12);color:var(--signal);}
+  .tier.qualify{background:var(--surface);color:var(--muted);border:1px solid var(--line);}
+  .tier.park{background:transparent;color:var(--muted);border:1px dashed var(--line);}
+  .tier.closed-w{background:var(--signal);color:#fff;}
+  .tier.closed-l{background:rgba(180,85,63,0.10);color:var(--alert);}
+
+  tbody tr{transition:background .15s ease, opacity .2s ease;}
+  tbody tr.moved{background:rgba(30,122,140,0.09);}
+  tr.is-closed{opacity:0.5;}
+
+  .legend-tiers{
+    display:flex;flex-wrap:wrap;gap:22px;
+    margin-top:16px;padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);
+  }
+  .legend-tiers div{display:flex;align-items:center;gap:8px;}
+
+  @media (prefers-reduced-motion:reduce){
+    tbody tr.moved{background:none;}
+  }
+
+  td.next-step{
+    text-align:right;
+    font-size:12.5px;
+    color:var(--muted);
+    font-weight:500;
+  }
+  tr.tier-act td.next-step{color:var(--ink);font-weight:600;}
+
+  /* ---- Contact calendar ---- */
+  .cal-wrap{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:22px 24px 24px;
+  }
+  .cal-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:18px;
+  }
+  .cal-month{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;font-weight:600;letter-spacing:0.02em;
+    min-width:170px;
+  }
+  .cal-nav{display:flex;gap:6px;align-items:center;}
+  .cal-btn{
+    width:28px;height:28px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    border-radius:6px;
+    color:var(--muted);
+    font-size:13px;line-height:1;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:border-color .15s ease,color .15s ease;
+  }
+  .cal-btn:hover{border-color:var(--signal);color:var(--signal);}
+  .cal-btn:focus-visible{outline:2px solid var(--signal);outline-offset:1px;}
+  .cal-count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;color:var(--muted);
+  }
+
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cal-dow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);text-align:center;padding-bottom:6px;
+  }
+  .cal-day{
+    aspect-ratio:1;
+    min-height:60px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:7px 8px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    background:var(--paper);
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .cal-day.pad{border-color:transparent;background:transparent;color:transparent;}
+  .cal-day.weekend{background:var(--surface);}
+  .cal-day.today{border-color:var(--ink);border-width:2px;color:var(--ink);font-weight:600;}
+  .cal-day.has{
+    cursor:pointer;
+    background:rgba(30,122,140,0.10);
+    border-color:rgba(30,122,140,0.35);
+    color:var(--ink);
+    font-weight:600;
+  }
+  .cal-day.has:hover{border-color:var(--signal);background:rgba(30,122,140,0.18);}
+  .cal-day.has.act{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+  .cal-day.sel{outline:2px solid var(--signal);outline-offset:1px;}
+  .cal-dots{display:flex;justify-content:flex-end;}
+  .cal-mark{
+    min-width:24px;height:24px;
+    border-radius:7px;
+    background:var(--signal);
+    color:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;font-weight:600;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    padding:0 5px;
+    box-shadow:0 1px 3px rgba(15,30,46,0.18);
+  }
+  .cal-day.has.act .cal-mark{background:#fff;color:var(--ink);}
+
+  .cal-detail{
+    margin-top:18px;padding-top:16px;
+    border-top:1px solid var(--line);
+    min-height:56px;
+  }
+  .cal-detail .cd-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--muted);margin-bottom:10px;
+  }
+  .cd-item{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .cd-item:last-child{border-bottom:none;}
+  .cd-item .cd-name{font-weight:600;}
+  .cd-item .cd-action{font-size:12.5px;color:var(--muted);}
+  .cd-empty{font-size:13px;color:var(--muted);}
+
+  @media (max-width:640px){
+    .cal-day{font-size:11px;padding:5px;min-height:46px;}
+    .cal-mark{min-width:20px;height:20px;font-size:11.5px;border-radius:6px;}
+  }
+
+  td.next-date{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  td.next-date.long{color:var(--muted);}
+  tr.is-closed td.next-date{color:var(--muted);}
+
+  /* ---- Leads table ---- */
+  .content-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin:34px 0 16px;
+  }
+  .content-head h2{font-size:18px;font-weight:600;margin:0;letter-spacing:-0.01em;}
+  .content-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  thead th{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    text-align:left;
+    font-weight:500;
+    padding:0 12px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  thead th.c{text-align:center;width:46px;}
+  thead th.r{text-align:right;}
+  tbody td{
+    padding:14px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:var(--surface);}
+  .lead-name{font-weight:600;}
+  .lead-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  td.c{text-align:center;}
+  td.r{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:5px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+  }
+  .chip.yes{background:var(--signal);color:#fff;}
+  .chip.no{background:var(--surface);color:var(--muted);border:1px solid var(--line);}
+  .chip.unk{background:transparent;color:var(--muted);border:1px dashed var(--line);}
+
+  .stage{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;padding:4px 9px;border-radius:4px;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  }
+  .stage.hot{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  footer{
+    margin-top:40px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--muted);
+  }
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .grid{grid-template-columns:1fr;}
+    .table-scroll{overflow-x:auto;}
+    table{min-width:640px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">NRR</div>
+      <div>
+        <div class="brand-name">Neuro Rehab Recovery</div>
+        <h1>Lead qualification · BANT</h1>
+      </div>
+    </div>
+    <div class="period">
+      <div class="label">Last 28 days</div>
+      <div class="range">Jul 10 — Aug 6, 2026</div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi hero">
+      <div class="k-label">Leads reviewed</div>
+      <div class="k-value">184</div>
+      <span class="k-delta up">↑ 57.4%</span>
+    </div>
+    <div class="kpi">
+      <div class="k-label">BANT qualified</div>
+      <div class="k-value">31</div>
+      <span class="k-delta up">↑ 12.1%</span>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Qualification rate</div>
+      <div class="k-value">16.8%</div>
+      <span class="k-delta down">↓ 4.2 pts</span>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Days to qualify</div>
+      <div class="k-value">6.4</div>
+      <span class="k-delta up">↓ 1.9 days</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>Lead trend</h2>
+      <div class="sub">Inbound vs. qualified · Jul 10 – Aug 6</div>
+      <div class="chart-box"><canvas id="leadsChart"></canvas></div>
+      <div class="legend-row">
+        <span><i class="dot" style="background:#0F1E2E"></i> Inbound leads</span>
+        <span><i class="dot" style="background:#1E7A8C"></i> BANT qualified</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Where leads drop off</h2>
+      <div class="sub">Share passing each criterion</div>
+      <div class="bant-list">
+        <div class="bant-row">
+          <div class="b-head">
+            <span class="b-name"><b>N</b>Need identified</span>
+            <span class="b-num">78%</span>
+          </div>
+          <div class="bar"><span style="width:78%"></span></div>
+        </div>
+        <div class="bant-row">
+          <div class="b-head">
+            <span class="b-name"><b>A</b>Authority confirmed</span>
+            <span class="b-num">41%</span>
+          </div>
+          <div class="bar"><span style="width:41%"></span></div>
+        </div>
+        <div class="bant-row">
+          <div class="b-head">
+            <span class="b-name"><b>B</b>Budget validated</span>
+            <span class="b-num">29%</span>
+          </div>
+          <div class="bar weak"><span style="width:29%"></span></div>
+        </div>
+        <div class="bant-row">
+          <div class="b-head">
+            <span class="b-name"><b>T</b>Timeline defined</span>
+            <span class="b-num">22%</span>
+          </div>
+          <div class="bar weak"><span style="width:22%"></span></div>
+        </div>
+        <div class="bant-row" style="border-top:1px solid var(--line);padding-top:16px;">
+          <div class="b-head">
+            <span class="b-name"><b>4/4</b>Meets all four</span>
+            <span class="b-num">16.8%</span>
+          </div>
+          <div class="bar"><span style="width:17%"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="content-head">
+    <div>
+      <h2>Pipeline stages</h2>
+      <div class="sub">Current CRM stages, mapped to the BANT criterion each one should lock in</div>
+    </div>
+  </div>
+
+  <div class="stages">
+    <div class="s-row">
+      <span class="s-prob">0%</span>
+      <span class="s-name">Initial Contact<em>First inbound touch, no information captured yet</em></span>
+      <span class="s-crit"><span class="chip unk">B</span><span class="chip unk">A</span><span class="chip unk">N</span><span class="chip unk">T</span></span>
+      <span class="s-track"><span style="width:0%"></span></span>
+      <span class="s-count">62</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">0%</span>
+      <span class="s-name">Lead<em>Contact details recorded and assigned an owner</em></span>
+      <span class="s-crit"><span class="chip unk">B</span><span class="chip unk">A</span><span class="chip unk">N</span><span class="chip unk">T</span></span>
+      <span class="s-track"><span style="width:0%"></span></span>
+      <span class="s-count">41</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">10%</span>
+      <span class="s-name">Suspect<em>Fits the clinic profile we sell to</em></span>
+      <span class="s-crit"><span class="chip unk">B</span><span class="chip unk">A</span><span class="chip unk">N</span><span class="chip unk">T</span></span>
+      <span class="s-track"><span style="width:10%"></span></span>
+      <span class="s-count">28</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">30%</span>
+      <span class="s-name">Prospecting<em>Conversation started, discovery in progress</em></span>
+      <span class="s-crit"><span class="chip unk">B</span><span class="chip yes">A</span><span class="chip unk">N</span><span class="chip unk">T</span></span>
+      <span class="s-track"><span style="width:30%"></span></span>
+      <span class="s-count">19</span>
+    </div>
+    <div class="s-row gate">
+      <span class="s-prob">50%</span>
+      <span class="s-name">Qualification (BANT)<em>The gate: all four criteria answered or explicitly marked unknown</em></span>
+      <span class="s-crit"><span class="chip yes">B</span><span class="chip yes">A</span><span class="chip yes">N</span><span class="chip yes">T</span></span>
+      <span class="s-track"><span style="width:50%"></span></span>
+      <span class="s-count">14</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">70%</span>
+      <span class="s-name">Confirmed Need<em>Clinical use case agreed and documented</em></span>
+      <span class="s-crit"><span class="chip yes">B</span><span class="chip yes">A</span><span class="chip yes">N</span><span class="chip yes">T</span></span>
+      <span class="s-track"><span style="width:70%"></span></span>
+      <span class="s-count">9</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">90%</span>
+      <span class="s-name">Proposal Sent<em>Pricing and configuration delivered in writing</em></span>
+      <span class="s-crit"><span class="chip yes">B</span><span class="chip yes">A</span><span class="chip yes">N</span><span class="chip yes">T</span></span>
+      <span class="s-track"><span style="width:90%"></span></span>
+      <span class="s-count">6</span>
+    </div>
+    <div class="s-row">
+      <span class="s-prob">90%</span>
+      <span class="s-name">Final Negotiation<em>Terms under review with the decision maker</em></span>
+      <span class="s-crit"><span class="chip yes">B</span><span class="chip yes">A</span><span class="chip yes">N</span><span class="chip yes">T</span></span>
+      <span class="s-track"><span style="width:90%"></span></span>
+      <span class="s-count">3</span>
+    </div>
+    <div class="s-row won closed">
+      <span class="s-prob">100%</span>
+      <span class="s-name">Won<em>Order placed</em></span>
+      <span class="s-crit"><span class="chip yes">B</span><span class="chip yes">A</span><span class="chip yes">N</span><span class="chip yes">T</span></span>
+      <span class="s-track"><span style="width:100%"></span></span>
+      <span class="s-count">2</span>
+    </div>
+    <div class="s-row lost closed">
+      <span class="s-prob">0%</span>
+      <span class="s-name">Lost<em>Closed without an order, reason recorded</em></span>
+      <span class="s-crit"><span class="chip no">B</span><span class="chip no">A</span><span class="chip no">N</span><span class="chip no">T</span></span>
+      <span class="s-track"><span style="width:100%"></span></span>
+      <span class="s-count">11</span>
+    </div>
+  </div>
+
+  <div class="gate-note">
+    <b>50%</b>
+    <span>Everything above the 50% stage is unqualified volume. Today a deal can move past it with the four criteria unrecorded, which is why the stage percentages cannot yet be used for forecasting. Capturing B, A, N and T as separate fields at this gate is the smallest change that makes the rest of the ladder mean something.</span>
+  </div>
+
+  <div class="content-head">
+    <div>
+      <h2>Priority leads</h2>
+      <div class="sub">Ranked by qualification and stage · change a stage to re-rank the list</div>
+    </div>
+    <div class="sub" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;" id="weightedNote"></div>
+  </div>
+
+  <div class="table-scroll">
+    <table id="leadsTable">
+      <thead>
+        <tr>
+          <th class="c">#</th>
+          <th>Lead</th>
+          <th class="c">B</th>
+          <th class="c">A</th>
+          <th class="c">N</th>
+          <th class="c">T</th>
+          <th style="min-width:190px">Stage</th>
+          <th class="r">Prob.</th>
+          <th>Priority</th>
+          <th class="r">Next step</th>
+          <th class="r">Next contact</th>
+        </tr>
+      </thead>
+      <tbody id="leadsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend-tiers">
+    <div><span class="tier act">Act now</span> Qualified and past the gate. Book time this week.</div>
+    <div><span class="tier work">Work</span> Moving, one criterion still open.</div>
+    <div><span class="tier qualify">Qualify</span> Interest confirmed, BANT incomplete. Do not forecast.</div>
+    <div><span class="tier park">Park</span> Below the gate. Nurture, no rep time.</div>
+  </div>
+
+  <div class="content-head">
+    <div>
+      <h2>Contact calendar</h2>
+      <div class="sub">Next contact dates, generated from priority · click a day to see who</div>
+    </div>
+  </div>
+
+  <div class="cal-wrap">
+    <div class="cal-head">
+      <div class="cal-month" id="calMonth"></div>
+      <div class="cal-nav">
+        <span class="cal-count" id="calCount"></span>
+        <button class="cal-btn" id="calPrev" aria-label="Previous month">&#8249;</button>
+        <button class="cal-btn" id="calNext" aria-label="Next month">&#8250;</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-detail" id="calDetail"></div>
+  </div>
+
+
+  <footer>
+    <span>Neuro Rehab Recovery · Lead qualification panel</span>
+    <span>Criteria: Budget / Authority / Need / Timeline</span>
+  </footer>
+
+</div>
+
+<script>
+/* ---------- Pipeline stages: single source of truth ---------- */
+const STAGES = [
+  { id:'initial',     label:'Initial Contact',      prob:0   },
+  { id:'lead',        label:'Lead',                 prob:0   },
+  { id:'suspect',     label:'Suspect',              prob:10  },
+  { id:'prospecting', label:'Prospecting',          prob:30  },
+  { id:'qualif',      label:'Qualification (BANT)', prob:50  },
+  { id:'need',        label:'Confirmed Need',       prob:70  },
+  { id:'proposal',    label:'Proposal Sent',        prob:90  },
+  { id:'negotiation', label:'Final Negotiation',    prob:90  },
+  { id:'won',         label:'Won',                  prob:100 },
+  { id:'lost',        label:'Lost',                 prob:0   }
+];
+const CLOSED = ['won','lost'];
+const stageOf = id => STAGES.find(s => s.id === id);
+
+/* ---------- Leads. Swap this array for your CRM export. ---------- */
+/* b/a/n/t accept: true (met), false (not met), null (unknown) */
+const LEADS = [
+  { name:'Bayfront Rehab Center',    meta:'Tampa, FL · Clinical director · G4 FES',          b:true,  a:true,  n:true, t:true, stage:'proposal',    touch:'Aug 4'  },
+  { name:'Gulfcoast Neuro Therapy',  meta:'Clearwater, FL · Clinic owner · TREAX Pads',      b:true,  a:true,  n:true, t:null, stage:'need',        touch:'Aug 5'  },
+  { name:'Sunrise Outpatient PT',    meta:'Orlando, FL · Practice manager · Move-D',         b:false, a:true,  n:true, t:true, stage:'qualif',      touch:'Aug 2'  },
+  { name:'Coastal Stroke Recovery',  meta:'Sarasota, FL · Physical therapist · G4 FES',      b:null,  a:false, n:true, t:true, stage:'prospecting', touch:'Jul 31' },
+  { name:'Palm Harbor Neuro Clinic', meta:'Palm Harbor, FL · Care coordinator · TREAX Pads', b:false, a:false, n:true, t:null, stage:'suspect',     touch:'Jul 28' }
+];
+
+/* ---------- Priority model ----------
+   Two independent axes, deliberately not collapsed into one:
+     1. BANT score  = how well we know the deal (weighted; A and N carry most)
+     2. Stage prob. = how far along it is       (comes straight from the CRM)
+   Priority is the average of the two, so a deal cannot climb the list just by
+   being dragged forward while the four criteria stay unanswered.            */
+const WEIGHTS = { b:22, a:30, n:30, t:18 };
+const bantScore = l => ['b','a','n','t'].reduce((s,k) => s + (l[k] === true ? WEIGHTS[k] : 0), 0);
+const priorityOf = l => Math.round(0.5 * bantScore(l) + 0.5 * stageOf(l.stage).prob);
+
+function tierOf(l){
+  if (l.stage === 'won')  return { key:'closed-w', label:'Won'  };
+  if (l.stage === 'lost') return { key:'closed-l', label:'Lost' };
+  const p = priorityOf(l);
+  if (p >= 75) return { key:'act',     label:'Act now' };
+  if (p >= 50) return { key:'work',    label:'Work'    };
+  if (p >= 25) return { key:'qualify', label:'Qualify' };
+  return         { key:'park',    label:'Park'    };
+}
+
+/* The single most useful thing a rep can do next, derived from the first gap. */
+function nextStep(l){
+  if (CLOSED.includes(l.stage)) return '—';
+  if (l.a !== true) return 'Reach the decision maker';
+  if (l.n !== true) return 'Confirm the clinical need';
+  if (l.b !== true) return 'Validate budget';
+  if (l.t !== true) return 'Set an implementation date';
+  if (stageOf(l.stage).prob < 70) return 'Advance to Confirmed Need';
+  return 'Close it';
+}
+
+/* ---------- Next contact date ----------
+   Cadence follows the priority band, with one override: a lead whose Timeline
+   is still unknown and that sits below the gate is a long-horizon lead, so it
+   is pushed out six months instead of consuming rep time now.               */
+const TODAY = new Date(2026, 7, 6);           // anchored to the dashboard period end
+const CADENCE = { act:3, work:7, qualify:21, park:90 };
+const LONG_HORIZON_DAYS = 180;
+
+function addDays(base, n){
+  const d = new Date(base);
+  d.setDate(d.getDate() + n);
+  /* Never land a follow-up on a weekend. */
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function nextContact(l){
+  if (CLOSED.includes(l.stage)) return null;
+  const tier = tierOf(l).key;
+  if (l.t === null && stageOf(l.stage).prob < 70) return addDays(TODAY, LONG_HORIZON_DAYS);
+  return addDays(TODAY, CADENCE[tier] ?? 30);
+}
+
+const fmtDate = d => d
+  ? d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })
+  : '—';
+
+const dayKey = d => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+
+/* Closed deals sink to the bottom; open deals rank by priority. */
+function ranked(){
+  return [...LEADS].sort((x,y) => {
+    const cx = CLOSED.includes(x.stage), cy = CLOSED.includes(y.stage);
+    if (cx !== cy) return cx ? 1 : -1;
+    return priorityOf(y) - priorityOf(x) || x.name.localeCompare(y.name);
+  });
+}
+
+const chip = (letter, v) =>
+  v === true  ? '<span class="chip yes">' + letter + '</span>' :
+  v === false ? '<span class="chip no">' + letter + '</span>'  :
+                '<span class="chip unk">?</span>';
+
+const selectClass = id =>
+  id === 'won' ? 'won' : id === 'lost' ? 'lostv' :
+  ['proposal','negotiation'].includes(id) ? 'hot' : '';
+
+function rowHTML(l, i){
+  const st = stageOf(l.stage);
+  const tier = tierOf(l);
+  const options = STAGES.map(s =>
+    '<option value="' + s.id + '"' + (s.id === l.stage ? ' selected' : '') + '>' + s.prob + '% · ' + s.label + '</option>'
+  ).join('');
+  const probClass = st.prob >= 70 ? 'high' : st.prob === 0 ? 'zero' : '';
+
+  return '<tr data-name="' + l.name + '" class="tier-' + tier.key + (CLOSED.includes(l.stage) ? ' is-closed' : '') + '">' +
+    '<td class="rank-cell">' + (i + 1) + '</td>' +
+    '<td><div class="lead-name">' + l.name + '</div><div class="lead-meta">' + l.meta + '</div></td>' +
+    '<td class="c">' + chip('B', l.b) + '</td>' +
+    '<td class="c">' + chip('A', l.a) + '</td>' +
+    '<td class="c">' + chip('N', l.n) + '</td>' +
+    '<td class="c">' + chip('T', l.t) + '</td>' +
+    '<td><select class="stage-select ' + selectClass(l.stage) + '" aria-label="Stage for ' + l.name + '">' + options + '</select></td>' +
+    '<td class="prob ' + probClass + '">' + st.prob + '%</td>' +
+    '<td><span class="tier ' + tier.key + '">' + tier.label + '</span></td>' +
+    '<td class="next-step">' + nextStep(l) + '</td>' +
+    '<td class="next-date' + (l.t === null ? ' long' : '') + '">' + fmtDate(nextContact(l)) + '</td>' +
+  '</tr>';
+}
+
+const body = document.getElementById('leadsBody');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function render(movedName){
+  /* FLIP: capture positions before the reorder so rows glide to their new rank. */
+  const before = new Map();
+  body.querySelectorAll('tr').forEach(tr => before.set(tr.dataset.name, tr.getBoundingClientRect().top));
+
+  body.innerHTML = ranked().map(rowHTML).join('');
+  wire();
+  updateSummary();
+  renderCalendar();
+
+  if (movedName){
+    const row = body.querySelector('tr[data-name="' + movedName + '"]');
+    if (row){
+      row.classList.add('moved');
+      setTimeout(() => row.classList.remove('moved'), 1100);
+    }
+  }
+  if (reduceMotion || !before.size) return;
+
+  body.querySelectorAll('tr').forEach(tr => {
+    const prev = before.get(tr.dataset.name);
+    if (prev === undefined) return;
+    const delta = prev - tr.getBoundingClientRect().top;
+    if (!delta) return;
+    tr.animate(
+      [{ transform:'translateY(' + delta + 'px)' }, { transform:'translateY(0)' }],
+      { duration:340, easing:'cubic-bezier(.22,.61,.36,1)' }
+    );
+  });
+}
+
+function wire(){
+  body.querySelectorAll('.stage-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const name = e.target.closest('tr').dataset.name;
+      LEADS.find(l => l.name === name).stage = e.target.value;
+      render(name);
+    });
+  });
+}
+
+/* Weighted open pipeline, recalculated on every stage change. */
+function updateSummary(){
+  const open = LEADS.filter(l => !CLOSED.includes(l.stage));
+  const weighted = open.reduce((s, l) => s + stageOf(l.stage).prob / 100, 0);
+  const act = LEADS.filter(l => tierOf(l).key === 'act').length;
+  const el = document.getElementById('weightedNote');
+  if (el) el.textContent = open.length + ' open · ' + weighted.toFixed(1) + ' weighted · ' + act + ' to act on';
+}
+
+/* ---------- Contact calendar ---------- */
+const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let calCursor = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+let calSelected = null;
+
+/* Map of dayKey -> [{lead, date}] for every open lead. */
+function contactMap(){
+  const map = new Map();
+  LEADS.forEach(l => {
+    const d = nextContact(l);
+    if (!d) return;
+    const k = dayKey(d);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push({ lead:l, date:d });
+  });
+  return map;
+}
+
+function renderCalendar(){
+  const grid = document.getElementById('calGrid');
+  if (!grid) return;
+  const map = contactMap();
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+
+  document.getElementById('calMonth').textContent =
+    calCursor.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+
+  /* How many contacts fall inside the month being shown. */
+  const inMonth = [...map.values()].flat().filter(e => e.date.getFullYear() === y && e.date.getMonth() === m);
+  document.getElementById('calCount').textContent =
+    inMonth.length === 0 ? 'nothing scheduled' :
+    inMonth.length === 1 ? '1 contact' : inMonth.length + ' contacts';
+
+  /* Monday-first grid. */
+  const first = new Date(y, m, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+
+  let html = DOW.map(d => '<div class="cal-dow">' + d + '</div>').join('');
+  for (let i = 0; i < lead; i++) html += '<div class="cal-day pad"></div>';
+
+  for (let n = 1; n <= days; n++){
+    const date = new Date(y, m, n);
+    const k = dayKey(date);
+    const entries = map.get(k) || [];
+    const weekend = date.getDay() === 0 || date.getDay() === 6;
+    const isToday = dayKey(date) === dayKey(TODAY);
+    const anyAct = entries.some(e => tierOf(e.lead).key === 'act');
+
+    const cls = ['cal-day'];
+    if (weekend) cls.push('weekend');
+    if (isToday) cls.push('today');
+    if (entries.length){ cls.push('has'); if (anyAct) cls.push('act'); }
+    if (calSelected === k) cls.push('sel');
+
+    const dots = entries.length
+      ? '<div class="cal-dots"><span class="cal-mark">' + entries.length + '</span></div>'
+      : '<div class="cal-dots"></div>';
+
+    html += '<div class="' + cls.join(' ') + '"' +
+            (entries.length ? ' data-key="' + k + '" role="button" tabindex="0"' : '') +
+            '><span>' + n + '</span>' + dots + '</div>';
+  }
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.cal-day.has').forEach(el => {
+    const pick = () => { calSelected = el.dataset.key; renderCalendar(); };
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); }});
+  });
+
+  renderCalDetail(map);
+}
+
+function renderCalDetail(map){
+  const box = document.getElementById('calDetail');
+  const entries = calSelected ? (map.get(calSelected) || []) : [];
+
+  if (!calSelected || !entries.length){
+    box.innerHTML = '<div class="cd-empty">Select a highlighted day to see which accounts are due and what the next step is.</div>';
+    return;
+  }
+  const d = entries[0].date;
+  box.innerHTML =
+    '<div class="cd-label">' + d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' }) + '</div>' +
+    entries.map(e =>
+      '<div class="cd-item">' +
+        '<span><span class="cd-name">' + e.lead.name + '</span> ' +
+        '<span class="tier ' + tierOf(e.lead).key + '" style="margin-left:8px">' + tierOf(e.lead).label + '</span></span>' +
+        '<span class="cd-action">' + nextStep(e.lead) + '</span>' +
+      '</div>'
+    ).join('');
+}
+
+document.getElementById('calPrev').addEventListener('click', () => {
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+  calSelected = null; renderCalendar();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+  calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+  calSelected = null; renderCalendar();
+});
+
+render();
+
+const ctx = document.getElementById('leadsChart').getContext('2d');
+
+
+const labels = ['Jul 10','Jul 12','Jul 14','Jul 16','Jul 18','Jul 20','Jul 22','Jul 24','Jul 26','Jul 28','Jul 30','Aug 1','Aug 3','Aug 5','Aug 6'];
+
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Inbound leads',
+        data: [9,14,11,8,7,5,4,4,3,6,21,17,13,15,18],
+        borderColor: '#0F1E2E',
+        backgroundColor: 'rgba(15,30,46,0.05)',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.3,
+        fill: true
+      },
+      {
+        label: 'BANT qualified',
+        data: [2,3,2,1,1,1,1,0,1,1,4,3,2,3,4],
+        borderColor: '#1E7A8C',
+        backgroundColor: 'rgba(30,122,140,0.08)',
+        borderWidth: 2,
+        borderDash: [4,3],
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        tension: 0.3,
+        fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0F1E2E',
+        titleFont: { family: 'IBM Plex Mono', size: 11 },
+        bodyFont: { family: 'Inter', size: 12 },
+        padding: 10,
+        cornerRadius: 6,
+        displayColors: true,
+        boxWidth: 8,
+        boxHeight: 8
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: '#E1E7EC' },
+        ticks: { color: '#6B7C8C', font: { family: 'IBM Plex Mono', size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }
+      },
+      y: {
+        beginAtZero: true,
+        grid: { color: '#E1E7EC' },
+        border: { display: false },
+        ticks: { color: '#6B7C8C', font: { family: 'IBM Plex Mono', size: 10 }, precision: 0 }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
