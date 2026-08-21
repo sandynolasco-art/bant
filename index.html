@@ -245,13 +245,29 @@
 
   td.prob{
     text-align:right;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:13px;font-weight:600;
-    color:var(--muted);
     transition:color .15s ease;
   }
-  td.prob.high{color:var(--signal);}
-  td.prob.zero{color:var(--alert);}
+  .prob-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;font-weight:600;
+    padding:4px 9px;border-radius:5px;
+    border:1px solid transparent;
+    white-space:nowrap;
+  }
+  .prob-pill::before{
+    content:'';width:7px;height:7px;border-radius:50%;
+    background:currentColor;flex-shrink:0;
+  }
+  /* Likely to close: past the gate, all criteria answered. */
+  .prob-pill.likely{background:var(--signal);color:#fff;}
+  .prob-pill.likely::before{background:#fff;}
+  /* In play: at the gate, qualified but not advanced. */
+  .prob-pill.inplay{background:rgba(30,122,140,0.12);color:var(--signal);border-color:rgba(30,122,140,0.30);}
+  /* Early: below the gate. Neutral, not a failure. */
+  .prob-pill.early{background:var(--surface);color:var(--muted);border-color:var(--line);}
+  /* Stalled or lost: the only states that earn a warning colour. */
+  .prob-pill.risk{background:rgba(180,85,63,0.10);color:var(--alert);border-color:rgba(180,85,63,0.32);}
   tr.is-lost{opacity:0.55;}
 
   /* ---- Priority ranking ---- */
@@ -298,6 +314,79 @@
     font-weight:500;
   }
   tr.tier-act td.next-step{color:var(--ink);font-weight:600;}
+
+  /* ---- Tabbed shell with right rail ---- */
+  .shell{
+    display:flex;
+    align-items:flex-start;
+    gap:26px;
+  }
+  .shell > .rail{order:0;}
+  .shell > .tab-content{order:1;}
+  .tab-content{flex:1;min-width:0;}
+  .tabpanel[hidden]{display:none;}
+  .tabpanel{animation:fadeIn .22s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .rail{
+    width:194px;flex-shrink:0;
+    position:sticky;top:28px;
+    display:flex;flex-direction:column;gap:6px;
+    border-right:1px solid var(--line);
+    padding-right:18px;
+  }
+  .rail-btn{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    grid-template-rows:auto auto;
+    column-gap:10px;
+    align-items:baseline;
+    text-align:left;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:9px;
+    padding:11px 12px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    color:var(--muted);
+    transition:background .16s ease,color .16s ease,border-color .16s ease;
+  }
+  .rail-btn:hover{background:var(--surface);color:var(--ink);}
+  .rail-btn:focus-visible{outline:2px solid var(--signal);outline-offset:1px;}
+  .rail-num{
+    grid-row:1 / span 2;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;font-weight:600;
+    color:var(--line);
+    transition:color .16s ease;
+  }
+  .rail-label{font-size:14px;font-weight:600;color:inherit;}
+  .rail-sub{
+    grid-column:2;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:2px;
+    line-height:1.3;
+  }
+  .rail-btn.is-active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--paper);
+  }
+  .rail-btn.is-active .rail-num{color:#7FD4E4;}
+  .rail-btn.is-active .rail-sub{color:#8FA6B8;}
+
+  @media (max-width:900px){
+    .shell{flex-direction:column;gap:20px;}
+    .rail{
+      width:100%;position:static;
+      flex-direction:row;overflow-x:auto;
+      border-right:none;border-bottom:1px solid var(--line);
+      padding:0 0 12px;gap:8px;
+    }
+    .rail-btn{flex:0 0 auto;padding:9px 12px;}
+    .rail-sub{display:none;}
+  }
 
   /* ---- Contact calendar ---- */
   .cal-wrap{
@@ -503,6 +592,10 @@
     </div>
   </header>
 
+  <div class="shell">
+    <div class="tab-content">
+
+      <section class="tabpanel is-active" id="tab-overview" role="tabpanel" aria-labelledby="btn-overview">
   <section class="kpis">
     <div class="kpi hero">
       <div class="k-label">Leads reviewed</div>
@@ -579,7 +672,9 @@
       </div>
     </div>
   </section>
+      </section>
 
+      <section class="tabpanel" id="tab-stages" role="tabpanel" aria-labelledby="btn-stages" hidden>
   <div class="content-head">
     <div>
       <h2>Pipeline stages</h2>
@@ -664,7 +759,9 @@
     <b>50%</b>
     <span>Everything above the 50% stage is unqualified volume. Today a deal can move past it with the four criteria unrecorded, which is why the stage percentages cannot yet be used for forecasting. Capturing B, A, N and T as separate fields at this gate is the smallest change that makes the rest of the ladder mean something.</span>
   </div>
+      </section>
 
+      <section class="tabpanel" id="tab-leads" role="tabpanel" aria-labelledby="btn-leads" hidden>
   <div class="content-head">
     <div>
       <h2>Priority leads</h2>
@@ -701,6 +798,15 @@
     <div><span class="tier park">Park</span> Below the gate. Nurture, no rep time.</div>
   </div>
 
+  <div class="legend-tiers" style="border-top:none;padding-top:0;margin-top:10px;">
+    <div><span class="prob-pill likely">70%+</span> Likely to close</div>
+    <div><span class="prob-pill inplay">50%</span> Qualified, in play</div>
+    <div><span class="prob-pill early">&lt;50%</span> Early, not yet qualified</div>
+    <div><span class="prob-pill risk">!</span> Lost, or no contact in 30 days</div>
+  </div>
+      </section>
+
+      <section class="tabpanel" id="tab-calendar" role="tabpanel" aria-labelledby="btn-calendar" hidden>
   <div class="content-head">
     <div>
       <h2>Contact calendar</h2>
@@ -720,7 +826,33 @@
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-detail" id="calDetail"></div>
   </div>
+      </section>
 
+    </div>
+
+    <nav class="rail" role="tablist" aria-label="Dashboard sections">
+      <button class="rail-btn is-active" id="btn-overview" role="tab" aria-selected="true" aria-controls="tab-overview" data-tab="tab-overview">
+        <span class="rail-num">01</span>
+        <span class="rail-label">Overview</span>
+        <span class="rail-sub">Volume and drop-off</span>
+      </button>
+      <button class="rail-btn" id="btn-stages" role="tab" aria-selected="false" aria-controls="tab-stages" data-tab="tab-stages">
+        <span class="rail-num">02</span>
+        <span class="rail-label">Pipeline</span>
+        <span class="rail-sub">Stages and the gate</span>
+      </button>
+      <button class="rail-btn" id="btn-leads" role="tab" aria-selected="false" aria-controls="tab-leads" data-tab="tab-leads">
+        <span class="rail-num">03</span>
+        <span class="rail-label">Priority</span>
+        <span class="rail-sub">Ranked accounts</span>
+      </button>
+      <button class="rail-btn" id="btn-calendar" role="tab" aria-selected="false" aria-controls="tab-calendar" data-tab="tab-calendar">
+        <span class="rail-num">04</span>
+        <span class="rail-label">Calendar</span>
+        <span class="rail-sub">What to do next</span>
+      </button>
+    </nav>
+  </div>
 
   <footer>
     <span>Neuro Rehab Recovery · Lead qualification panel</span>
@@ -774,6 +906,27 @@ function tierOf(l){
   if (p >= 50) return { key:'work',    label:'Work'    };
   if (p >= 25) return { key:'qualify', label:'Qualify' };
   return         { key:'park',    label:'Park'    };
+}
+
+/* ---------- Close confidence ----------
+   Colour signals likelihood of closing, not stage number alone.
+   Red is reserved for deals that are lost or stalled: an early-stage lead is
+   not a bad lead, it is simply one we have not qualified yet.               */
+const STALL_DAYS = 30;
+
+function daysSince(touch){
+  const d = new Date(touch + ' 2026');
+  return Math.round((TODAY - d) / 86400000);
+}
+
+function confidenceOf(l){
+  const prob = stageOf(l.stage).prob;
+  if (l.stage === 'lost') return { key:'risk',   note:'Lost'   };
+  if (l.stage === 'won')  return { key:'likely', note:'Won'    };
+  if (daysSince(l.touch) > STALL_DAYS) return { key:'risk', note:'Stalled' };
+  if (prob >= 70) return { key:'likely', note:'Likely'  };
+  if (prob >= 50) return { key:'inplay', note:'In play' };
+  return            { key:'early',  note:'Early'    };
 }
 
 /* The single most useful thing a rep can do next, derived from the first gap. */
@@ -840,7 +993,7 @@ function rowHTML(l, i){
   const options = STAGES.map(s =>
     '<option value="' + s.id + '"' + (s.id === l.stage ? ' selected' : '') + '>' + s.prob + '% · ' + s.label + '</option>'
   ).join('');
-  const probClass = st.prob >= 70 ? 'high' : st.prob === 0 ? 'zero' : '';
+  const conf = confidenceOf(l);
 
   return '<tr data-name="' + l.name + '" class="tier-' + tier.key + (CLOSED.includes(l.stage) ? ' is-closed' : '') + '">' +
     '<td class="rank-cell">' + (i + 1) + '</td>' +
@@ -850,7 +1003,7 @@ function rowHTML(l, i){
     '<td class="c">' + chip('N', l.n) + '</td>' +
     '<td class="c">' + chip('T', l.t) + '</td>' +
     '<td><select class="stage-select ' + selectClass(l.stage) + '" aria-label="Stage for ' + l.name + '">' + options + '</select></td>' +
-    '<td class="prob ' + probClass + '">' + st.prob + '%</td>' +
+    '<td class="prob"><span class="prob-pill ' + conf.key + '" title="' + conf.note + '">' + st.prob + '%</span></td>' +
     '<td><span class="tier ' + tier.key + '">' + tier.label + '</span></td>' +
     '<td class="next-step">' + nextStep(l) + '</td>' +
     '<td class="next-date' + (l.t === null ? ' long' : '') + '">' + fmtDate(nextContact(l)) + '</td>' +
@@ -1020,7 +1173,7 @@ const ctx = document.getElementById('leadsChart').getContext('2d');
 
 const labels = ['Jul 10','Jul 12','Jul 14','Jul 16','Jul 18','Jul 20','Jul 22','Jul 24','Jul 26','Jul 28','Jul 30','Aug 1','Aug 3','Aug 5','Aug 6'];
 
-new Chart(ctx, {
+const leadsChartInstance = new Chart(ctx, {
   type: 'line',
   data: {
     labels: labels,
@@ -1082,6 +1235,41 @@ new Chart(ctx, {
     }
   }
 });
+
+/* ---------- Tab rail ---------- */
+const railBtns = document.querySelectorAll('.rail-btn');
+const panels   = document.querySelectorAll('.tabpanel');
+
+function activate(tabId){
+  panels.forEach(p => {
+    const on = p.id === tabId;
+    p.hidden = !on;
+    p.classList.toggle('is-active', on);
+  });
+  railBtns.forEach(b => {
+    const on = b.dataset.tab === tabId;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  /* Chart.js cannot measure a hidden canvas, so re-fit it once it is visible. */
+  if (tabId === 'tab-overview' && typeof leadsChartInstance !== 'undefined') leadsChartInstance.resize();
+  if (tabId === 'tab-calendar') renderCalendar();
+}
+
+railBtns.forEach(b => {
+  b.addEventListener('click', () => activate(b.dataset.tab));
+  b.addEventListener('keydown', e => {
+    const order = [...railBtns];
+    const i = order.indexOf(b);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight'){
+      e.preventDefault(); const n = order[(i + 1) % order.length]; n.focus(); activate(n.dataset.tab);
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft'){
+      e.preventDefault(); const n = order[(i - 1 + order.length) % order.length]; n.focus(); activate(n.dataset.tab);
+    }
+  });
+});
+
 </script>
 
 </body>
